@@ -14,6 +14,8 @@ struct SkinShopView: View {
     @State private var showingPurchaseSheet = false
     @State private var skinToPurchase: CounterSkin?
     @State private var isProcessingPayment = false
+    @State private var showingLoginRequiredAlert = false
+    @State private var showingLogin = false
     
     var filteredSkins: [CounterSkin] {
         if let category = selectedCategory {
@@ -58,6 +60,11 @@ struct SkinShopView: View {
                                 isSelected: skinStore.selectedSkinId == skin.id,
                                 isPurchased: skinStore.isSkinPurchased(skin.id),
                                 onSelect: {
+                                    if authState.isGuest && !skinStore.isSkinPurchased(skin.id) {
+                                        showingLoginRequiredAlert = true
+                                        return
+                                    }
+
                                     if skinStore.isSkinPurchased(skin.id) {
                                         skinStore.selectSkin(skin)
                                     } else {
@@ -88,10 +95,24 @@ struct SkinShopView: View {
                     )
                 }
             }
+            .sheet(isPresented: $showingLogin) { LoginView(authState: authState) }
+            .alert("需要登录", isPresented: $showingLoginRequiredAlert) {
+                Button("登录账号") { showingLogin = true }
+                Button("继续浏览", role: .cancel) {}
+            } message: {
+                Text("购买皮肤需要登录账号，免费皮肤可直接使用。")
+            }
         }
     }
     
     private func purchaseSkin(_ skin: CounterSkin) {
+        guard !authState.isGuest else {
+            isProcessingPayment = false
+            showingPurchaseSheet = false
+            showingLoginRequiredAlert = true
+            return
+        }
+
         guard let token = authState.token else {
             isProcessingPayment = false
             showingPurchaseSheet = false
@@ -179,15 +200,15 @@ struct SkinCard: View {
                     
                     VStack(spacing: 8) {
                         Text("8888")
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
+                            .font(.system(size: 32, weight: .bold, design: skin.counterFontDesign))
                             .foregroundColor(skin.color(from: skin.textColor))
                         
                         HStack(spacing: 16) {
-                            Circle()
-                                .fill(skin.color(from: skin.decrementColor))
+                            Image(systemName: "minus" + skin.counterSymbolSuffix)
+                                .foregroundColor(skin.color(from: skin.decrementColor))
                                 .frame(width: 24, height: 24)
-                            Circle()
-                                .fill(skin.color(from: skin.incrementColor))
+                            Image(systemName: "plus" + skin.counterSymbolSuffix)
+                                .foregroundColor(skin.color(from: skin.incrementColor))
                                 .frame(width: 24, height: 24)
                         }
                     }
@@ -219,7 +240,7 @@ struct SkinCard: View {
                         .lineLimit(2)
                     
                     if isPurchased {
-                        Text("已拥有")
+                        Text(isSelected ? "使用中" : (skin.price == 0 ? "免费使用" : "已拥有"))
                             .font(.caption)
                             .fontWeight(.semibold)
                             .foregroundColor(.green)

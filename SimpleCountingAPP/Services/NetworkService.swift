@@ -11,7 +11,7 @@ class NetworkService {
     static let shared = NetworkService()
     
     // 配置后端服务器地址
-    private let baseURL = "http://localhost:5000"
+    private let baseURL = "http://localhost:5678"
     
     private init() {}
     

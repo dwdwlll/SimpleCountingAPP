@@ -1,85 +1,67 @@
 # SimpleCountingAPP
-一个简单的用于计数的APP
 
-## 功能特性
-
-- ✅ 创建自定义命名的计数项目
-- ✅ 删除单个项目
-- ✅ 多选删除项目
-- ✅ 计数显示（最大4位数：0000-9999）
-- ✅ 加减按钮操作
-- ✅ 自动保存计数结果到本地
-- ✅ 支持 iOS 和 iPadOS
-- ✅ **皮肤系统** - 自定义计数器外观
-- ✅ **皮肤商城** - 购买和应用主题
-- ✅ **Stripe 支付集成** - 可扩展支持多种支付平台
+SimpleCountingAPP 是一个包含 iOS 客户端和 Python 后端的计数应用项目。
 
 ## 项目结构
 
-```
+```text
 SimpleCountingAPP/
-├── SimpleCountingAPP/
-│   ├── SimpleCountingAPPApp.swift      # 应用入口
-│   ├── Models/
-│   │   ├── CountItem.swift             # 计数项数据模型
-│   │   └── CounterSkin.swift           # 皮肤数据模型
-│   ├── ViewModels/
-│   │   ├── CountItemStore.swift        # 计数项存储和管理
-│   │   └── SkinStore.swift             # 皮肤存储和管理
-│   ├── Views/
-│   │   ├── ContentView.swift           # 主列表界面
-│   │   ├── CountingView.swift          # 计数详情界面
-│   │   └── SkinShopView.swift          # 皮肤商城界面
-│   ├── Services/
-│   │   ├── PaymentService.swift        # 支付服务接口
-│   │   └── StripePaymentService.swift  # Stripe 支付实现
-│   ├── Assets.xcassets/                # 资源文件
-│   └── Info.plist                      # 应用配置
-└── SimpleCountingAPP.xcodeproj/        # Xcode项目文件
+├── SimpleCountingAPP/          # SwiftUI iOS 客户端
+├── SimpleCountingAPP.xcodeproj # Xcode 工程
+├── backend/                    # Flask 后端
+├── docs/                       # 项目文档
+└── scripts/                    # 本地初始化脚本
 ```
 
-## 技术实现
+## 快速初始化
 
-- **框架**: SwiftUI
-- **数据持久化**: UserDefaults (JSON编码)
-- **架构**: MVVM
-- **最低支持版本**: iOS 15.0
+### 1. 初始化后端环境
 
-## 如何运行
+```bash
+./scripts/init_backend.sh
+```
 
-1. 使用 Xcode 打开 `SimpleCountingAPP.xcodeproj`
-2. 选择目标设备（iPhone 或 iPad 模拟器）
-3. 点击运行按钮 (⌘+R)
+这个脚本会完成这些事情：
 
-## 使用说明
+- 创建 `backend/.venv`
+- 安装 `backend/requirements.txt` 中的依赖
+- 如果不存在 `backend/.env`，自动基于 `backend/.env.example` 生成
 
-### 主界面
-- 点击右上角 **+** 按钮创建新的计数项目
-- 点击项目名称进入计数界面
-- 点击 **选择** 按钮进入多选模式
-- 在多选模式下，选择要删除的项目，然后点击 **删除选中**
-- 左滑单个项目可以快速删除
+### 2. 配置后端环境变量
 
-### 计数界面
-- 点击 **+** 按钮增加计数（最大9999）
-- 点击 **-** 按钮减少计数（最小0）
-- 点击 **重置** 按钮将计数归零
-- 所有操作自动保存
+默认会生成 `backend/.env`，本地开发至少需要确认以下配置：
 
-### 皮肤商城
-- 在主界面点击右上角 **画笔图标** 进入皮肤商城
-- 浏览不同分类的皮肤主题
-- 点击皮肤预览和购买
-- 已购买的皮肤可以随时切换应用
-- 支持 8 种预设皮肤，包括免费和付费选项
+```env
+MONGODB_URI=mongodb://localhost:27017/
+MONGODB_DB=simplecounting
+FLASK_ENV=development
+FLASK_PORT=5678
+```
 
-## 开发者
+如果暂时不接 Stripe，可以先保留示例值，等支付功能联调时再替换。
 
-dwdwlll
+### 3. 启动后端
+
+```bash
+cd backend
+.venv/bin/python app.py
+```
+
+服务默认运行在 [http://localhost:5678](http://localhost:5678)。
+
+### 4. 启动 iOS 客户端
+
+```bash
+open SimpleCountingAPP.xcodeproj
+```
+
+然后在 Xcode 中选择模拟器或真机运行。
 
 ## 文档
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) - 详细的架构说明
-- [FEATURES.md](FEATURES.md) - 功能实现清单
-- [SKIN_SYSTEM.md](SKIN_SYSTEM.md) - 皮肤系统完整文档
-- [SUMMARY.md](SUMMARY.md) - 项目完成总结
+- [项目总览](docs/README.md)
+- [架构说明](docs/ARCHITECTURE.md)
+- [功能清单](docs/FEATURES.md)
+- [皮肤系统](docs/SKIN_SYSTEM.md)
+- [后端说明](backend/docs/README.md)
+- [后端 API](backend/docs/API.md)

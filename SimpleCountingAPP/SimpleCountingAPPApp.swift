@@ -16,6 +16,7 @@ struct SimpleCountingAPPApp: App {
             if authState.isAuthenticated {
                 ContentView()
                     .environmentObject(authState)
+                    .id(authState.storageUserId)
             } else {
                 LoginView(authState: authState)
             }

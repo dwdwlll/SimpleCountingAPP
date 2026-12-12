@@ -4,7 +4,7 @@ SimpleCountingAPP 后端 API 完整文档。
 
 ## 基础信息
 
-- **Base URL**: `http://localhost:5000`
+- **Base URL**: `http://localhost:5678`
 - **认证方式**: JWT Bearer Token
 - **Content-Type**: `application/json`
 
@@ -525,7 +525,7 @@ Stripe-Signature: t=xxx,v1=xxx
 import requests
 
 # 注册用户
-response = requests.post('http://localhost:5000/api/auth/register', json={
+response = requests.post('http://localhost:5678/api/auth/register', json={
     'username': 'johndoe',
     'email': 'john@example.com',
     'password': 'securepass123'
@@ -536,7 +536,7 @@ token = data['token']
 # 创建计数项
 headers = {'Authorization': f'Bearer {token}'}
 response = requests.post(
-    'http://localhost:5000/api/count-items',
+    'http://localhost:5678/api/count-items',
     headers=headers,
     json={'name': '俯卧撑', 'count': 0}
 )
@@ -547,7 +547,7 @@ print(response.json())
 
 ```swift
 // 登录
-let url = URL(string: "http://localhost:5000/api/auth/login")!
+let url = URL(string: "http://localhost:5678/api/auth/login")!
 var request = URLRequest(url: url)
 request.httpMethod = "POST"
 request.setValue("application/json", forHTTPHeaderField: "Content-Type")

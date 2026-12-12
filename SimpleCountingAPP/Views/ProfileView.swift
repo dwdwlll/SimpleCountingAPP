@@ -10,6 +10,7 @@ import SwiftUI
 struct ProfileView: View {
     @Environment(\.dismiss) var dismiss
     @ObservedObject var authState: AuthState
+    @State private var showingLogin = false
     
     var body: some View {
         NavigationView {
@@ -21,11 +22,11 @@ struct ProfileView: View {
                             .foregroundColor(.blue)
                         
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(authState.currentUser?.username ?? "用户")
+                            Text(displayName)
                                 .font(.title2)
                                 .fontWeight(.bold)
                             
-                            Text(authState.currentUser?.email ?? "")
+                            Text(subtitle)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         }
@@ -36,18 +37,19 @@ struct ProfileView: View {
                 
                 Section {
                     Button(action: {
-                        authState.logout()
-                        dismiss()
+                        if authState.isGuest { showingLogin = true }
+                        else { authState.logout(); dismiss() }
                     }) {
                         HStack {
                             Image(systemName: "arrow.right.square")
                                 .foregroundColor(.red)
-                            Text("退出登录")
+                            Text(authState.isGuest ? "登录账号" : "退出登录，返回游客模式")
                                 .foregroundColor(.red)
                         }
                     }
                 }
             }
+            .sheet(isPresented: $showingLogin) { LoginView(authState: authState) }
             .navigationTitle("个人信息")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -58,6 +60,14 @@ struct ProfileView: View {
                 }
             }
         }
+    }
+
+    private var displayName: String {
+        authState.isGuest ? "游客模式" : (authState.currentUser?.username ?? "用户")
+    }
+
+    private var subtitle: String {
+        authState.isGuest ? "本地离线使用" : (authState.currentUser?.email ?? "")
     }
 }
 

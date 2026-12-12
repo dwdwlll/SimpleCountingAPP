@@ -46,11 +46,12 @@ backend/
 
 ## 快速开始
 
-### 1. 安装依赖
+### 1. 创建 Conda 环境
 
 ```bash
 cd backend
-pip install -r requirements.txt
+conda env create -f environment.yml
+conda activate simplecounting-backend
 ```
 
 ### 2. 配置环境变量
@@ -72,16 +73,18 @@ STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
 
 # 服务器配置
 FLASK_ENV=development
-FLASK_PORT=5000
+FLASK_PORT=5678
 ```
 
 ### 3. 启动服务
 
 ```bash
-python app.py
+./start.sh
 ```
 
-服务将在 `http://localhost:5000` 启动。
+服务将在 `http://localhost:5678` 启动。
+
+如果 `5678` 已被占用，开发环境会自动切换到下一个可用端口。
 
 ## API文档
 
@@ -141,15 +144,38 @@ python app.py
 ### 使用 Docker
 
 ```bash
-docker build -t simplecounting-backend .
-docker run -p 5000:5000 simplecounting-backend
+./deploy-docker.sh
+```
+
+默认会：
+
+- 构建镜像 `simplecounting-backend`
+- 启动容器 `simplecounting-backend`
+- 读取当前目录 `.env`
+- 映射端口 `5678:5678`
+- 使用 `--restart unless-stopped`
+
+常见自定义方式：
+
+```bash
+HOST_PORT=8080 ./deploy-docker.sh
+CONTAINER_NAME=simplecounting-api-prod ./deploy-docker.sh
+ENV_FILE=/path/to/production.env ./deploy-docker.sh
 ```
 
 ### 使用 Gunicorn
 
 ```bash
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
+gunicorn -w 4 -b 0.0.0.0:5678 app:app
 ```
+
+## 环境管理
+
+- 本项目统一使用 Conda 环境 `simplecounting-backend`
+- 依赖定义文件为 `environment.yml`
+- 启动脚本为 `./start.sh`
+- Docker 部署脚本为 `./deploy-docker.sh`
+- `requirements.txt` 保留给 Docker 和纯 pip 场景使用
 
 ## 开发
 

@@ -14,6 +14,7 @@ struct LoginView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showingRegister = false
+    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
         NavigationView {
@@ -84,6 +85,9 @@ struct LoginView: View {
                     .cornerRadius(12)
                     .disabled(isLoading || email.isEmpty || password.isEmpty)
                     
+                    Text("登录后使用账号功能；游客数据保留在本机，与账号数据分开保存。")
+                        .font(.caption).foregroundColor(.secondary)
+
                     // Register Button
                     Button(action: {
                         showingRegister = true
@@ -99,7 +103,13 @@ struct LoginView: View {
                 Spacer()
             }
             .navigationTitle("")
-            .navigationBarHidden(true)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("继续离线使用") { dismiss() }.disabled(isLoading)
+                }
+            }
+            .interactiveDismissDisabled(isLoading)
             .sheet(isPresented: $showingRegister) {
                 RegisterView(authState: authState)
             }
@@ -108,6 +118,7 @@ struct LoginView: View {
     
     private func handleLogin() {
         errorMessage = nil
+
         isLoading = true
         
         Task {
@@ -117,6 +128,7 @@ struct LoginView: View {
                 await MainActor.run {
                     authState.login(token: token, user: user)
                     isLoading = false
+                    dismiss()
                 }
             } catch {
                 await MainActor.run {

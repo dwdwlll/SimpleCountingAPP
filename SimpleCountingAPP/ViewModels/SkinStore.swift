@@ -12,14 +12,13 @@ class SkinStore: ObservableObject {
     @Published var selectedSkinId: String = "default"
     @Published var purchasedSkinIds: Set<String> = ["default"]
     
-    private let skinsKey = "counterSkins"
-    private let selectedSkinKey = "selectedSkinId"
-    private let purchasedSkinsKey = "purchasedSkinIds"
+    private let skinsKeyPrefix = "counterSkins"
+    private let selectedSkinKeyPrefix = "selectedSkinId"
+    private let purchasedSkinsKeyPrefix = "purchasedSkinIds"
+    private var currentUserId: String?
     
     init() {
         loadSkins()
-        loadSelectedSkin()
-        loadPurchasedSkins()
     }
     
     var selectedSkin: CounterSkin {
@@ -44,7 +43,15 @@ class SkinStore: ObservableObject {
     }
     
     func isSkinPurchased(_ skinId: String) -> Bool {
-        return purchasedSkinIds.contains(skinId) || skins.first(where: { $0.id == skinId })?.isDefault == true
+        return purchasedSkinIds.contains(skinId) || CounterSkin.allSkins.contains { $0.id == skinId && ($0.isDefault || $0.price == 0) }
+    }
+
+    func setCurrentUser(_ userId: String?) {
+        guard currentUserId != userId else { return }
+        currentUserId = userId
+        loadPurchasedSkins()
+        loadSelectedSkin()
+        loadSkins()
     }
     
     private func loadSkins() {
@@ -57,22 +64,36 @@ class SkinStore: ObservableObject {
     }
     
     private func saveSkins() {
+        guard let skinsKey = skinsKey else { return }
         if let encoded = try? JSONEncoder().encode(skins) {
             UserDefaults.standard.set(encoded, forKey: skinsKey)
         }
     }
     
     private func loadSelectedSkin() {
+        guard let selectedSkinKey = selectedSkinKey else {
+            selectedSkinId = "default"
+            return
+        }
+        
         if let savedSkinId = UserDefaults.standard.string(forKey: selectedSkinKey) {
             selectedSkinId = savedSkinId
+        } else {
+            selectedSkinId = "default"
         }
     }
     
     private func saveSelectedSkin() {
+        guard let selectedSkinKey = selectedSkinKey else { return }
         UserDefaults.standard.set(selectedSkinId, forKey: selectedSkinKey)
     }
     
     private func loadPurchasedSkins() {
+        guard let purchasedSkinsKey = purchasedSkinsKey else {
+            purchasedSkinIds = ["default"]
+            return
+        }
+        
         if let data = UserDefaults.standard.data(forKey: purchasedSkinsKey),
            let decoded = try? JSONDecoder().decode(Set<String>.self, from: data) {
             purchasedSkinIds = decoded
@@ -83,8 +104,24 @@ class SkinStore: ObservableObject {
     }
     
     private func savePurchasedSkins() {
+        guard let purchasedSkinsKey = purchasedSkinsKey else { return }
         if let encoded = try? JSONEncoder().encode(purchasedSkinIds) {
             UserDefaults.standard.set(encoded, forKey: purchasedSkinsKey)
         }
+    }
+
+    private var skinsKey: String? {
+        guard let currentUserId else { return nil }
+        return "\(skinsKeyPrefix).\(currentUserId)"
+    }
+
+    private var selectedSkinKey: String? {
+        guard let currentUserId else { return nil }
+        return "\(selectedSkinKeyPrefix).\(currentUserId)"
+    }
+
+    private var purchasedSkinsKey: String? {
+        guard let currentUserId else { return nil }
+        return "\(purchasedSkinsKeyPrefix).\(currentUserId)"
     }
 }

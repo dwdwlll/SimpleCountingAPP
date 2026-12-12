@@ -110,6 +110,63 @@ enum ButtonStyleType: String, Codable {
 
 // Extension to provide default skins
 extension CounterSkin {
+    var counterFontDesign: Font.Design {
+        switch fontStyle {
+        case .rounded: return .rounded
+        case .serif: return .serif
+        case .monospaced: return .monospaced
+        case .standard: return .default
+        }
+    }
+
+    var usesDarkBackground: Bool {
+        let value = UInt(backgroundColor.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16) ?? 0xFFFFFF
+        let red = Double((value >> 16) & 255)
+        let green = Double((value >> 8) & 255)
+        let blue = Double(value & 255)
+        return red * 0.2126 + green * 0.7152 + blue * 0.0722 < 128
+    }
+
+    var counterSymbolSuffix: String {
+        switch buttonStyle {
+        case .filled: return ".circle.fill"
+        case .outlined: return ".circle"
+        case .minimal: return ""
+        }
+    }
+
+    static let everydaySkins: [CounterSkin] = [
+        CounterSkin(
+            id: "oat", name: "燕麦拿铁", description: "奶油底色，温暖的咖啡色数字",
+            category: .minimal, backgroundColor: "#F7F1E7", primaryColor: "#6B4935",
+            secondaryColor: "#786552", incrementColor: "#79533A", decrementColor: "#89715D",
+            resetColor: "#79533A", textColor: "#3F3026", fontStyle: .serif, buttonStyle: .outlined
+        ),
+        CounterSkin(
+            id: "matcha", name: "抹茶花园", description: "柔和浅绿，陪伴安静的手作时光",
+            category: .nature, backgroundColor: "#EDF3E8", primaryColor: "#365D46",
+            secondaryColor: "#5B6E56", incrementColor: "#3E6B4D", decrementColor: "#7A6652",
+            resetColor: "#4B6551", textColor: "#263E2D"
+        ),
+        CounterSkin(
+            id: "lavender", name: "薰衣草信笺", description: "浅紫与梅子色，轻柔而清晰",
+            category: .colorful, backgroundColor: "#F3EFFA", primaryColor: "#655086",
+            secondaryColor: "#756585", incrementColor: "#705397", decrementColor: "#936278",
+            resetColor: "#705397", textColor: "#423351", buttonStyle: .outlined
+        ),
+        CounterSkin(
+            id: "midnight", name: "午夜墨蓝", description: "深蓝底色，薄荷色等宽数字",
+            category: .dark, backgroundColor: "#14212E", primaryColor: "#A8DECF",
+            secondaryColor: "#A5B6C6", incrementColor: "#A8DECF", decrementColor: "#DEABA0",
+            resetColor: "#395A70", textColor: "#E6F0F4", fontStyle: .monospaced, buttonStyle: .outlined
+        ),
+        CounterSkin(
+            id: "ink", name: "纸上墨迹", description: "纸白墨黑，去掉多余装饰",
+            category: .minimal, backgroundColor: "#F8F8F5", primaryColor: "#272B2B",
+            secondaryColor: "#656A68", incrementColor: "#272B2B", decrementColor: "#656A68",
+            resetColor: "#3E4542", textColor: "#202523", fontStyle: .standard, buttonStyle: .minimal
+        )
+    ]
     static let defaultSkin = CounterSkin(
         id: "default",
         name: "默认",
@@ -233,8 +290,7 @@ extension CounterSkin {
         fontStyle: .monospaced
     )
     
-    static let allSkins: [CounterSkin] = [
-        defaultSkin,
+    static let allSkins: [CounterSkin] = [defaultSkin] + everydaySkins + [
         darkSkin,
         oceanSkin,
         sunsetSkin,

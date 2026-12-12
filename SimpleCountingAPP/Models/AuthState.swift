@@ -9,40 +9,62 @@ import Foundation
 
 class AuthState: ObservableObject {
     @Published var isAuthenticated: Bool = false
+    @Published var isGuest: Bool = false
     @Published var currentUser: User?
     @Published var token: String?
     
     private let tokenKey = "authToken"
     private let userKey = "currentUser"
+    private let guestUserId = "guest"
+    private let defaults: UserDefaults
     
-    init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         loadAuthState()
+        if !isAuthenticated { continueAsGuest() }
     }
     
     func login(token: String, user: User) {
         self.token = token
         self.currentUser = user
         self.isAuthenticated = true
+        self.isGuest = false
         saveAuthState()
+    }
+
+    func continueAsGuest() {
+        clearAuthState()
+        self.token = nil
+        self.currentUser = nil
+        self.isAuthenticated = true
+        self.isGuest = true
     }
     
     func logout() {
         self.token = nil
         self.currentUser = nil
-        self.isAuthenticated = false
         clearAuthState()
+        continueAsGuest()
+    }
+
+    var storageUserId: String? {
+        if isGuest {
+            return guestUserId
+        }
+
+        return currentUser?.id
     }
     
     private func saveAuthState() {
-        UserDefaults.standard.set(token, forKey: tokenKey)
+        defaults.set(token, forKey: tokenKey)
         if let user = currentUser, let encoded = try? JSONEncoder().encode(user) {
-            UserDefaults.standard.set(encoded, forKey: userKey)
+            defaults.set(encoded, forKey: userKey)
         }
     }
     
     private func loadAuthState() {
-        if let savedToken = UserDefaults.standard.string(forKey: tokenKey),
-           let userData = UserDefaults.standard.data(forKey: userKey),
+        if let savedToken = defaults.string(forKey: tokenKey),
+           let userData = defaults.data(forKey: userKey),
            let user = try? JSONDecoder().decode(User.self, from: userData) {
             self.token = savedToken
             self.currentUser = user
@@ -51,8 +73,8 @@ class AuthState: ObservableObject {
     }
     
     private func clearAuthState() {
-        UserDefaults.standard.removeObject(forKey: tokenKey)
-        UserDefaults.standard.removeObject(forKey: userKey)
+        defaults.removeObject(forKey: tokenKey)
+        defaults.removeObject(forKey: userKey)
     }
 }
 

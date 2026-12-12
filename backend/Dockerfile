@@ -17,10 +17,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # 暴露端口
-EXPOSE 5000
+EXPOSE 5678
 
 # 设置环境变量
 ENV FLASK_ENV=production
 
 # 启动命令
-CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
+CMD ["sh", "-c", "gunicorn -w 4 -b 0.0.0.0:${FLASK_PORT:-5678} app:app"]
